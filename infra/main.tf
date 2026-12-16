@@ -7,10 +7,10 @@ terraform {
 
 provider "aws" { region = var.region }
 
-variable "region"        { default = "eu-central-1" }
+variable "region"        { default = "eu-north-1" }
 variable "instance_type" { default = "t3.micro" }
-variable "key_name"      { default = "devops-lab-key" }
-variable "image"         { default = "YOUR_DOCKERHUB_USER/devops-lab1:latest" }
+variable "public_key"    { default = "~/.ssh/devops-lab-key.pub" }
+variable "image"         { default = "iamnno/devops-lab1:latest" }
 variable "ssh_cidr"      { default = "0.0.0.0/0" }
 
 data "aws_ami" "ubuntu" {
@@ -24,6 +24,11 @@ data "aws_ami" "ubuntu" {
     name   = "virtualization-type"
     values = ["hvm"]
   }
+}
+
+resource "aws_key_pair" "lab" {
+  key_name   = "devops-lab2-key"
+  public_key = file(pathexpand(var.public_key))
 }
 
 resource "aws_security_group" "web" {
@@ -55,7 +60,7 @@ resource "aws_security_group" "web" {
 resource "aws_instance" "web" {
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = var.instance_type
-  key_name                    = var.key_name
+  key_name                    = aws_key_pair.lab.key_name
   vpc_security_group_ids      = [aws_security_group.web.id]
   user_data_replace_on_change = true
   user_data                   = <<-EOF

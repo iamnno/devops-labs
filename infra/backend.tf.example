@@ -2,7 +2,7 @@ terraform {
   backend "s3" {
     bucket       = "devops-lab-tfstate-CHANGE_ME"
     key          = "lab2/terraform.tfstate"
-    region       = "eu-central-1"
+    region       = "eu-north-1"
     encrypt      = true
     use_lockfile = true
   }

@@ -1,0 +1,12 @@
+*.pem
+*.key
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+tfplan
+.venv/
+__pycache__/
+.vscode/
+.github/modernize/
+notes/

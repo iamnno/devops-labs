@@ -1,0 +1,41 @@
+name: terraform
+on:
+  push:
+    branches: [main]
+    paths: ["infra/**", ".github/workflows/terraform.yml"]
+  pull_request:
+    paths: ["infra/**"]
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [apply, destroy]
+        default: apply
+permissions:
+  contents: read
+concurrency: terraform
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: eu-central-1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform fmt -check
+      - run: terraform init -input=false
+      - run: terraform validate
+      - name: Plan
+        if: github.event.inputs.action != 'destroy'
+        run: terraform plan -input=false -out=tfplan
+      - name: Apply (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.inputs.action != 'destroy'
+        run: terraform apply -input=false -auto-approve tfplan
+      - name: Destroy (manual)
+        if: github.event.inputs.action == 'destroy'
+        run: terraform destroy -input=false -auto-approve
